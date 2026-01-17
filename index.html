@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Météo Romantique 🌦️</title>
+
+<style>
+    body {
+        margin: 0;
+        background-color: white;
+        font-family: 'Brusher', 'Brush Script MT', cursive;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 20px;
+    }
+
+    .weather-card {
+        background-color: #fff0f7;
+        border: 4px solid #c2185b;
+        border-radius: 20px;
+        padding: 20px;
+        margin: 15px;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 8px 20px rgba(194,24,91,0.3);
+        animation: fadeIn 1.5s ease;
+    }
+
+    h2 {
+        font-size: 34px;
+        color: #8b004b;
+        margin: 8px 0;
+    }
+
+    .temp {
+        font-size: 48px;
+        color: #b0125b;
+    }
+
+    .emoji {
+        font-size: 48px;
+        margin: 6px 0;
+    }
+
+    .forecast-day {
+        margin-top: 10px;
+        font-size: 18px;
+        color: #7a003c;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+
+<div id="niceCard" class="weather-card">
+    <h2>Météo Nice</h2>
+    <div class="temp" id="niceTemp"></div>
+    <div class="emoji" id="niceEmoji"></div>
+    <div id="niceForecast"></div>
+</div>
+
+<div id="venceCard" class="weather-card">
+    <h2>Météo Vence</h2>
+    <div class="temp" id="venceTemp"></div>
+    <div class="emoji" id="venceEmoji"></div>
+    <div id="venceForecast"></div>
+</div>
+
+<script>
+const weatherEmojis = {
+    0: "☀️",
+    1: "🌤️",
+    2: "⛅",
+    3: "☁️",
+    45: "🌫️",
+    48: "🌫️",
+    51: "🌦️",
+    61: "🌧️",
+    63: "🌧️",
+    65: "🌧️",
+    80: "🌦️",
+    95: "⛈️",
+    99: "⛈️"
+};
+
+function getWeather(lat, lon, containerIds) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+                `&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`;
+
+    fetch(url)
+        .then(resp => resp.json())
+        .then(data => {
+            const cur = data.current_weather;
+            const daily = data.daily;
+            
+            document.getElementById(containerIds.temp).textContent =
+                Math.round(cur.temperature) + "°C";
+            
+            const code = cur.weathercode;
+            document.getElementById(containerIds.emoji).textContent = weatherEmojis[code] || "❓";
+
+            let htmlForecast = "";
+            for (let i = 0; i < daily.time.length; i++) {
+                const d = daily.time[i];
+                const wCode = daily.weathercode[i];
+                const emoji = weatherEmojis[wCode] || "❓";
+                htmlForecast +=
+                    `<div class="forecast-day">${d}: ${emoji} ${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°</div>`;
+            }
+
+            document.getElementById(containerIds.forecast).innerHTML = htmlForecast;
+        })
+        .catch(e => {
+            console.error("Erreur météo:", e);
+        });
+}
+
+// Nice coords
+getWeather(43.7034, 7.2663, {
+    temp: "niceTemp",
+    emoji: "niceEmoji",
+    forecast: "niceForecast"
+});
+
+// Vence coords
+getWeather(43.7089, 7.1139, {
+    temp: "venceTemp",
+    emoji: "venceEmoji",
+    forecast: "venceForecast"
+});
+</script>
+
+</body>
+</html>
